@@ -11,16 +11,22 @@ import {
 } from '@mantine/core';
 import { IconPlus, IconMinus } from '@tabler/icons-react';
 import { useClickOutside } from '@mantine/hooks';
-import { useCart } from '../../hooks/useCart';
+import { useAppDispatch, useAppSelector } from '../../store/hooks';
+import { addToCart } from '../../store/cartSlice';
 
 interface CartPopupProps {
   opened: boolean;
   onClose: () => void;
-  cart: ReturnType<typeof useCart>;
 }
 
-export function CartPopup({ opened, onClose, cart }: CartPopupProps) {
+export function CartPopup({ opened, onClose }: CartPopupProps) {
   const ref = useClickOutside(onClose);
+  const dispatch = useAppDispatch();
+  const items = useAppSelector((state) => state.cart.items);
+  const total = items.reduce(
+    (sum, item) => sum + item.product.price * item.quantity,
+    0
+  );
 
   if (!opened) return null;
 
@@ -41,7 +47,7 @@ export function CartPopup({ opened, onClose, cart }: CartPopupProps) {
         zIndex: 100,
       }}
     >
-      {cart.items.length === 0 ? (
+      {items.length === 0 ? (
         <Center py="xl">
           <Stack align="center" gap="xs">
             <img
@@ -58,7 +64,7 @@ export function CartPopup({ opened, onClose, cart }: CartPopupProps) {
         </Center>
       ) : (
         <>
-          {cart.items.map(({ product, quantity }) => (
+          {items.map(({ product, quantity }) => (
             <div key={product.id}>
               <Flex style={{ width: '100%', maxWidth: '100%' }} align="flex-start" mb="sm">
                 <div style={{ width: 60, height: 60, flexShrink: 0, marginRight: 12 }}>
@@ -78,7 +84,13 @@ export function CartPopup({ opened, onClose, cart }: CartPopupProps) {
                       gap="xs"
                       style={{ flex: 1, minWidth: 0, overflow: 'hidden' }}
                     >
-                      <Text fw={600} fz="sm" c="#212529" title={product.name} style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                      <Text
+                        fw={600}
+                        fz="sm"
+                        c="#212529"
+                        title={product.name}
+                        style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}
+                      >
                         {product.name}
                       </Text>
                       <Text size="xs" c="#868E96">
@@ -92,7 +104,7 @@ export function CartPopup({ opened, onClose, cart }: CartPopupProps) {
                         radius="md"
                         size="compact-sm"
                         aria-label="decrease-qty"
-                        onClick={() => cart.addToCart(product, -1)}
+                        onClick={() => dispatch(addToCart({ product, delta: -1 }))}
                         style={{ width: 26, height: 26, padding: 0 }}
                       >
                         <IconMinus size={14} />
@@ -103,7 +115,7 @@ export function CartPopup({ opened, onClose, cart }: CartPopupProps) {
                         radius="md"
                         size="compact-sm"
                         aria-label="increase-qty"
-                        onClick={() => cart.addToCart(product, 1)}
+                        onClick={() => dispatch(addToCart({ product, delta: 1 }))}
                         style={{ width: 26, height: 26, padding: 0 }}
                       >
                         <IconPlus size={14} />
@@ -125,7 +137,7 @@ export function CartPopup({ opened, onClose, cart }: CartPopupProps) {
             <Text fw={700}>Total</Text>
 
             <Text fw={700} data-testid="cart-total">
-              ${cart.total.toFixed(2)}
+              ${total.toFixed(2)}
             </Text>
           </Group>
         </>

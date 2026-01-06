@@ -1,15 +1,14 @@
-import { renderHook, act } from '@testing-library/react';
-import { useCart } from './useCart';
+import { createStore } from '../store/store';
+import { addToCart } from '../store/cartSlice';
 
-const product = { id: 1, name: 'Tomato', price: 80, image: 'img' };
+const product = { id: 1, name: 'Tomato', price: 80, image: 'img', category: 'veg' };
 
 test('добавляет товар в корзину', () => {
-  const { result } = renderHook(() => useCart());
+  const store = createStore();
 
-  act(() => {
-    result.current.addToCart(product, 1);
-  });
+  store.dispatch(addToCart({ product, delta: 1 }));
 
-  expect(result.current.items.length).toBe(1);
-  expect(result.current.items[0].quantity).toBe(1);
+  const state = store.getState();
+  expect(state.cart.items.length).toBe(1);
+  expect(state.cart.items[0].quantity).toBe(1);
 });
